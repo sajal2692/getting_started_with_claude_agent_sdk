@@ -44,9 +44,6 @@ from logger import AgentLogger
 # Track progress state
 _progress_state = {
     "subagents_spawned": set(),
-    "subagents_completed": set(),
-    "synthesis_started": False,
-    "dashboard_started": False,
     "active_tasks": {},  # Map tool_id to subagent_type
     "agent_names": {},  # Map Agent tool_id to subagent_type, for progress lines
     "agent_started": {},  # Map Agent tool_id to start time, for elapsed seconds

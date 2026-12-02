@@ -11,7 +11,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Any, Dict
 import threading
-from claude_agent_sdk import AssistantMessage, TextBlock, ToolUseBlock, TaskStartedMessage, TaskNotificationMessage
+from claude_agent_sdk import AssistantMessage, ToolUseBlock, TaskStartedMessage, TaskNotificationMessage
 from claude_agent_sdk.types import StreamEvent
 
 # Friendly names for subagents in progress lines
@@ -262,7 +262,7 @@ class AgentLogger:
 
         Args:
             message: Message to check for progress indicators
-            progress_state: Mutable dict with keys: subagents_spawned, synthesis_started, dashboard_started
+            progress_state: Mutable dict with keys: subagents_spawned, agent_names, agent_started
         """
         # A subagent finished (sent for foreground and background subagents)
         if isinstance(message, TaskNotificationMessage):
@@ -305,31 +305,6 @@ class AgentLogger:
                         progress_state["subagents_spawned"].add(subagent_type)
                         name = FRIENDLY_NAMES.get(subagent_type, subagent_type)
                         print(f"\n>> Spawning: {name}")
-
-        # Detect completion and synthesis in text blocks
-        for block in message.content:
-            if isinstance(block, TextBlock):
-                text = block.text.lower()
-
-                # Detect when research is complete and synthesis starts
-                if ("all three research" in text or
-                    "research teams have completed" in text or
-                    "all three analyst" in text or
-                    "research subagents completed" in text or
-                    "analysis teams have completed" in text):
-
-                    if not progress_state["synthesis_started"]:
-                        progress_state["synthesis_started"] = True
-                        print(f"\n>> All research subagents completed")
-                        print(f">> Coordinator synthesizing findings...")
-
-                # Detect when dashboard building starts
-                if ("dashboard" in text and "builder" in text and
-                    not progress_state["dashboard_started"] and
-                    progress_state["synthesis_started"]):
-
-                    progress_state["dashboard_started"] = True
-                    print(f"\n>> Starting dashboard visualization...")
 
     def log_stream_event(self, stream_event: StreamEvent, progress_state: dict):
         """Log streaming events from subagents - accumulate and log complete text blocks.
